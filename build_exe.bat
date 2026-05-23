@@ -11,35 +11,21 @@ if %ERRORLEVEL% neq 0 (
     pip install pyinstaller
 )
 
+REM Stage a default experiment_config.py for the bundle if the user
+REM hasn't generated one from the GUI yet. The .gitignore keeps the
+REM file out of source control either way.
+if not exist experiment_config.py (
+    if exist experiment_config.example.py (
+        echo Staging experiment_config.example.py -^> experiment_config.py
+        copy /Y experiment_config.example.py experiment_config.py >nul
+    )
+)
+
 echo.
-echo Building executable...
+echo Building executable using VarioskanAnalyzer.spec...
 echo.
 
-REM Find customtkinter package path for asset bundling
-for /f "delims=" %%P in ('python -c "import customtkinter, os; print(os.path.dirname(customtkinter.__file__))"') do set CTK_PATH=%%P
-
-echo CustomTkinter path: %CTK_PATH%
-echo.
-
-pyinstaller --onedir --windowed --name VarioskanAnalyzer ^
-    --add-data "gui;gui" ^
-    --add-data "mic_analysis.py;." ^
-    --add-data "fluorimetric_analysis.py;." ^
-    --add-data "luminometric_analysis.py;." ^
-    --add-data "experiment_config.py;." ^
-    --add-data "%CTK_PATH%;customtkinter" ^
-    --hidden-import "python_calamine" ^
-    --hidden-import "openpyxl" ^
-    --hidden-import "numpy" ^
-    --hidden-import "pandas" ^
-    --hidden-import "matplotlib" ^
-    --hidden-import "matplotlib.backends.backend_tkagg" ^
-    --hidden-import "customtkinter" ^
-    --hidden-import "scipy" ^
-    --hidden-import "scipy.optimize" ^
-    --hidden-import "olefile" ^
-    --collect-submodules "customtkinter" ^
-    varioskan_gui.py
+pyinstaller --noconfirm VarioskanAnalyzer.spec
 
 echo.
 if %ERRORLEVEL% equ 0 (
